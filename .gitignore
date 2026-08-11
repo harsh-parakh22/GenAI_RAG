@@ -1,4 +1,27 @@
+# Environment
 .env
-__pycache__/
-venv/
 .env.*
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+venv/
+.venv/
+
+# PDF uploads / sample data
+*.pdf
+
+# FAISS saved index (if persisted to disk)
+*.faiss
+*.pkl
+
+# IDE
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db

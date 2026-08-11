@@ -1,7 +1,7 @@
 import sys
-from ingest import load_pdf
-from rag import build_index, retrieve, build_prompt
-from llm import call_llm
+from services.ingest import load_pdf
+from services.rag import build_index, retrieve, build_prompt
+from services.llm import call_llm
 
 def main():
     if len(sys.argv) < 2:
