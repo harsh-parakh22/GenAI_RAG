@@ -12,6 +12,10 @@ A context-aware conversational AI that answers questions strictly grounded in up
 - Versioned REST API (`/api/v1/`) for programmatic access
 - No hallucination by design
 
+**Note on Limits**: 
+- **File Size**: Maximum supported PDF upload size is 5 MB.
+- **Rate Limits**: The app uses the Gemini Free Tier API which limits embedding requests (100 per minute). Large PDFs may take longer to index as the system automatically pauses and retries when rate-limited.
+
 ## Tech Stack
 
 | Layer | Technology |
