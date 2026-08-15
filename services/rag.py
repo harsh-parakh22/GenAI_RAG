@@ -1,7 +1,7 @@
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import FAISS
 
-from core.config import CHUNK_SIZE, CHUNK_OVERLAP
+from core.config import CHUNK_SIZE, CHUNK_OVERLAP, TOP_K_RETRIEVAL
 from services.embeddings import GeminiEmbeddings
 
 
@@ -30,11 +30,11 @@ def build_index(pages: list[dict]) -> FAISS:
     )
 
 
-def retrieve(index: FAISS, question: str, k: int = 5) -> list:
+def retrieve(index: FAISS, question: str, k: int = TOP_K_RETRIEVAL) -> list:
     return index.similarity_search_with_score(question, k=k)
 
 
-def build_prompt(question: str, retrieved: list, chat_history: list | None = None) -> str:
+def build_prompt(question: str, retrieved: list, chat_history: list | None = None, total_pages: int = 0) -> str:
     context_blocks = []
     for doc, score in retrieved:
         meta = doc.metadata
@@ -50,6 +50,9 @@ def build_prompt(question: str, retrieved: list, chat_history: list | None = Non
             history_lines.append(f"User: {q}\nAssistant: {a}")
         history_text = "\n\nPrevious conversation:\n" + "\n".join(history_lines)
 
+    # Inject doc-level facts that RAG can't retrieve via similarity search
+    doc_facts = f"Document facts: This PDF has {total_pages} page(s).\n" if total_pages else ""
+
     return f"""
 You are a document-grounded assistant.
 
@@ -59,7 +62,7 @@ If the answer is not present, say exactly:
 
 Be concise and direct. Do not add extra commentary.
 
-{history_text}
+{doc_facts}{history_text}
 
 Context:
 {context}

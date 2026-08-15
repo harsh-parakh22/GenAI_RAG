@@ -24,6 +24,11 @@ async def upload_pdf(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="Only PDF files are supported (.pdf)")
 
     contents = await file.read()
+
+    # 5 MB hard limit — larger files cause Gemini embedding connection resets
+    if len(contents) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="File too large. Maximum supported size is 5 MB.")
+
     with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
         tmp.write(contents)
         tmp_path = tmp.name
@@ -73,6 +78,7 @@ def ask_question(body: AskRequest):
         question=body.question,
         retrieved=retrieved,
         chat_history=body.chat_history,
+        total_pages=rag_state.pages_loaded,
     )
 
     try:
